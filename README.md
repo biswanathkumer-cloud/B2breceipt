@@ -1,18 +1,18 @@
-# B2BStudio AI CSC Center Manager — Cloudflare Worker Assets
+# B2BStudio AI CSC Manager (Cloudflare Pages/Workers Assets)
 
 ## Deploy
-1. Upload/extract this folder into your GitHub repository (keep `public/index.html` and `wrangler.toml` at the repository root).
-2. Cloudflare Workers Builds: set the deploy command to `npm run deploy` (or `npx wrangler deploy`). No build command is needed.
-3. Root directory should be the repository root. Ensure the build environment installs dependencies from `package.json`.
-4. Commit and push. Wrangler deploys the `public` static assets.
+- Root: repository root
+- Build command: leave empty
+- Deploy command: `npx wrangler deploy`
+- `wrangler.toml` uses `./public` static assets without an assets binding.
 
-## Local preview
-Run `npm install`, then `npm run preview`.
+## Updated UI
+- Electricity receipt: removed BP No. field and receipt disclaimer; added larger THANK YOU and CSC CENTER footer and cutting line.
+- Print CSS tuned for 50mm narrow receipt, bold text, no borders/outlines.
+- CSC service record includes family-member field and auto-suggest from saved family members when a saved customer name/mobile/customer ID is entered.
 
+## Data/security
+Data is encrypted in browser local storage with AES-GCM using Web Crypto. It remains local to this browser/device; this is not server/cloud sync. Make encrypted backup regularly.
 
-## Data/security notes
-- Records are encrypted in the browser's local storage with Web Crypto AES-GCM and a key derived from the user's password.
-- Records are stored per browser/device; they are not synced to other devices or browsers.
-- Export backups regularly. If the password is forgotten, encrypted records cannot be recovered.
-- The app is a record-keeping tool, not an official bank/WBSEDCL receipt generator.
-- Deploy the app over HTTPS. Do not share public customer data or passwords.
+## Printing
+Choose 2-inch (50mm), borderless/zero margins, scale 100%, disable headers/footers. Printer darkness/heat settings depend on your device.
