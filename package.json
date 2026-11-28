@@ -1,9 +1,8 @@
 {
-  "name": "b2bstudio-csc-manager",
+  "name": "b2bstudio-csc-fresh",
   "private": true,
   "scripts": {
-    "deploy": "wrangler deploy",
-    "preview": "wrangler dev"
+    "deploy": "npx wrangler deploy"
   },
   "devDependencies": {
     "wrangler": "^4.169.0"

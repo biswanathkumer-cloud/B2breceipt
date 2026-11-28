@@ -1,15 +1,13 @@
-# B2BStudio AI CSC Center Manager
-
-Static Cloudflare Workers Assets website package.
+# B2BStudio AI CSC Center Manager — Fresh Build
 
 ## Deploy
-- Upload the contents of this package to the repository root (keep `public/index.html` in the `public` folder).
-- Deploy command: `npx wrangler deploy` (or `npm run deploy` if package dependencies are installed).
-- Build command: leave empty.
-- `wrangler.toml` serves the static files from `./public`.
+Upload `public/index.html`, `wrangler.toml`, and `package.json` to the repository root preserving the `public` folder.
+- Build command: blank
+- Deploy command: `npm run deploy` (or `npx wrangler deploy`)
+- Static assets config intentionally has no binding; no Worker entry script is required.
 
-## Notes
-- Local encrypted storage is browser/device-specific. Use encrypted backup regularly.
-- If an existing encrypted local store was created with a different password/key or is corrupted, this build cannot recover it. Do not clear browser storage before exporting/trying a known backup.
-- Receipt print uses a separate popup window. Allow pop-ups for this site and set the printer driver to the intended paper width (2-inch/50 mm or 4x6).
-- Actual printer output and Cloudflare live deployment require testing on your device/account.
+## First use
+Open over HTTPS. On first open, create a password and confirm it. Data is stored in an AES-GCM encrypted local vault in this browser profile. Unlock using the same password. Export backups regularly.
+
+## Printing
+Printing is initiated from the same tab (no popup) to avoid popup blockers. In Chrome print dialog, select printer and paper size. Electricity uses 2-inch layout; money transfer and CSC services offer 2-inch / 4x6.
