@@ -1,18 +1,26 @@
-# B2BStudio AI CSC Manager (Cloudflare Pages/Workers Assets)
+# B2BStudio AI CSC Manager — Cloudflare static deployment
 
 ## Deploy
-- Root: repository root
-- Build command: leave empty
-- Deploy command: `npx wrangler deploy`
-- `wrangler.toml` uses `./public` static assets without an assets binding.
+- Upload these files at the Git repository root (do not keep an extra enclosing folder).
+- Build command: leave empty.
+- Deploy command: `npx wrangler deploy`.
+- Static asset directory: `./public` (configured in `wrangler.toml`).
 
-## Updated UI
-- Electricity receipt: removed BP No. field and receipt disclaimer; added larger THANK YOU and CSC CENTER footer and cutting line.
-- Print CSS tuned for 50mm narrow receipt, bold text, no borders/outlines.
-- CSC service record includes family-member field and auto-suggest from saved family members when a saved customer name/mobile/customer ID is entered.
+## Included
+- Electricity payment text extraction, saving, editing, deleting, and 2-inch receipt printing.
+- Money-transfer receipt records and configurable 2-inch / 4x6 printing.
+- CSC customer/family records with short customer IDs and name/mobile/ID lookup.
+- Service entries by family member, previous vs. requested details, document received/returned/kept, document return date, amount/charge, paid amount, due calculation, payment mode/stamp, edit/reprint.
+- Family profile service/paid/due summary.
+- Separate receipt branding settings and encrypted local backup/restore.
 
-## Data/security
-Data is encrypted in browser local storage with AES-GCM using Web Crypto. It remains local to this browser/device; this is not server/cloud sync. Make encrypted backup regularly.
+## Data and password
+Records are encrypted in local browser storage using Web Crypto AES-GCM. They are not cloud-synced. Use the same browser/device and HTTPS deployment; export backups often. Password reset cannot decrypt data stored with a forgotten password.
 
-## Printing
-Choose 2-inch (50mm), borderless/zero margins, scale 100%, disable headers/footers. Printer darkness/heat settings depend on your device.
+## Checks completed in this package
+- JavaScript parser check (`node --check`) passed.
+- Duplicate HTML IDs check passed.
+- ZIP integrity check passed.
+
+## Not physically tested
+A live Cloudflare deployment and real thermal printer/driver behavior were not run from this environment. In Chrome print dialog set the appropriate paper width, scale 100%, margins None, and disable headers/footers.
