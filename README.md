@@ -1,23 +1,18 @@
 # B2BStudio AI CSC Center Manager
 
-## Deploy to Cloudflare
-1. Extract this ZIP.
-2. In the project directory run `npm install`.
-3. Run `npx wrangler deploy`.
-4. The static site is served from `public/` using the included `wrangler.toml` assets configuration.
+Static browser app for Cloudflare Pages/Workers assets.
 
-## CSC customer billing changes in this build
-- Classic desktop / Visual FoxPro-inspired data-entry layout.
-- Family/customer and member records with multiple service entries.
-- Each service records date, service type, New/Correction, charge, old details, corrected details, required/received/returned documents and delivery date.
-- Payment dialog lets the operator allocate a payment to a particular service or enter a family-level/unallocated payment.
-- Service payments are recorded with date and payment mode/reference; the customer payment history can be reviewed and individual payment entries deleted.
-- Customer statement shows service date, member, service, charge, service-paid and service-due, old/corrected details, delivery date, plus family totals.
-- Totals are calculated from service charges, family discount, service-specific payments and family-level payments.
-- Save/Update saves the customer record and clears the entry form; saved records remain searchable.
-- Print options: 2-inch, 4x6 and A4. Receipt text uses a consistent bold size; amount is slightly larger without a surrounding display box.
+## Deploy
+- Keep `public/index.html`, `wrangler.toml`, and `package.json` together.
+- Run `npm install` then `npx wrangler deploy` (or use the configured Cloudflare deployment command).
+- `wrangler.toml` uses `./public` as static assets directory.
 
-## Data and verification notes
-- Records remain in this browser's local encrypted vault. Export a backup before changing browser/device or clearing site data.
-- ZIP integrity, JavaScript syntax, and duplicate HTML IDs were checked.
-- Real browser interaction, Cloudflare deployment, and physical printer output were not available for testing in this environment. Printer driver paper size and non-printable hardware margins may still affect the final paper output.
+## Updated in this build
+- CSC section uses option-wise New Customer, Customer Update, Statement, and Search actions; search supports name, mobile, address, and Customer ID.
+- New customer and service entry use dialog forms; saved customer records stay in the lifetime ledger until explicitly deleted.
+- Payment history supports service-targeted receipts and family-level payments; calculations update in the statement.
+- Electricity receipt field label is `Inst. No.` only.
+- Receipt printing uses an isolated print window and separate page dimensions for 50mm, 4x6 inch, and A4, with zero CSS page margins and no outer border.
+
+## Important
+Data remains in the browser's encrypted local vault. Export a backup before replacing a deployed build or changing browser/device. Real printer alignment depends on the printer driver and paper profile; select the matching paper size and disable browser headers/footers in the print dialog. Browser and physical-printer testing must be completed on the target device before production use.
