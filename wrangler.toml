@@ -1,5 +1,16 @@
-name = "b2bstudio-csc-fresh"
-compatibility_date = "2026-11-28"
+name = "b2bstudio-csc-shared"
+main = "worker.js"
+compatibility_date = "2026-12-04"
 
 [assets]
 directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "YOUR_EXISTING_D1_DATABASE_NAME"
+database_id = "3507b25a-7a12-41b6-90b4-184acb76ed8c"
+migrations_dir = "migrations"
+
+[observability]
+enabled = true
