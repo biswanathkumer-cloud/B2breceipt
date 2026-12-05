@@ -15,12 +15,13 @@ async function route(request,env){
  // Public diagnostics: show the exact setup issue on the login screen.
  if(url.pathname==='/api/status'&&request.method==='GET'){
   if(!env.DB)return json({ok:false,error:'D1 binding DB is missing. Add the D1 binding named DB to this Worker.'},503);
-  try{const row=await env.DB.prepare('SELECT id FROM app_auth WHERE id=1').first();await env.DB.prepare('SELECT id FROM app_state WHERE id=1').first();return json({ok:true,configured:!!env.LOGIN_MPIN||!!env.LOGIN_PASSWORD||!!row,mpinReady:!!env.LOGIN_MPIN,loginPasswordReady:!!env.LOGIN_PASSWORD,secretReady:!!env.SESSION_SECRET,databaseReady:true,persistentStorage:'Cloudflare D1 app_state'})}
+  try{const row=await env.DB.prepare('SELECT id FROM app_auth WHERE id=1').first();await env.DB.prepare('SELECT id FROM app_state WHERE id=1').first();return json({ok:true,configured:!!env.LOGIN_MPIN||!!env.LOGIN_PASSWORD||!!row,mpinReady:!!env.LOGIN_MPIN,loginPasswordReady:!!env.LOGIN_PASSWORD,secretReady:!!env.SESSION_SECRET,databaseReady:true,databaseName:'b2breceipt',loginMode:env.LOGIN_MPIN?'LOGIN_MPIN':(env.LOGIN_PASSWORD?'LOGIN_PASSWORD':(row?'D1_SHARED_PASSWORD':'FIRST_SETUP_REQUIRED')),persistentStorage:'Cloudflare D1 app_state'})}
   catch(e){return json({ok:false,error:'D1 is connected, but app_auth/app_state table is missing or SQL failed. Check B2BReceipt migrations. Details: '+String(e.message||e)},503)}
  }
  if(!env.DB)return json({error:'D1 binding DB is missing. Add the D1 binding named DB.'},503);
  if(!env.SESSION_SECRET)return json({error:'SESSION_SECRET is missing. Open Worker > Settings > Variables and Secrets, add a Secret named SESSION_SECRET, then Save and Deploy.'},503);
  if(url.pathname==='/api/login'&&request.method==='POST'){
+  try {
   let body;try{body=await request.json()}catch{return json({error:'Invalid JSON'},400)}
   const password=String(body.password||'');if(password.length<4)return json({error:'Password must be at least 4 characters'},400);
   if(env.LOGIN_MPIN){
@@ -36,7 +37,8 @@ async function route(request,env){
   let row=await env.DB.prepare('SELECT payload, revision FROM app_state WHERE id=1').first();
   if(!row){const initial={families:[],electric:[],transfers:[],settings:{company:'B2B RECEIPT PRINT',agent:'',mobile:'',address:'',logo:'',electricName:'WBSEDCL',electricLogo:'',transferLogo:'',transferAgent:''}};const now=new Date().toISOString();await env.DB.prepare('INSERT INTO app_state(id,payload,revision,updated_at) VALUES(1,?,1,?)').bind(JSON.stringify(initial),now).run();row={payload:JSON.stringify(initial),revision:1};}
   const token=await sign({uid:1,exp:Date.now()+1000*60*60*24*14},env.SESSION_SECRET);
-  return json({ok:true,revision:row?.revision||0,state:row?.payload?JSON.parse(row.payload):null},200,{'Set-Cookie':`${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=1209600`});
+  return json({ok:true,revision:row?.revision||0,state:row?.payload?JSON.parse(row.payload):null,loginMode:env.LOGIN_MPIN?'LOGIN_MPIN':(env.LOGIN_PASSWORD?'LOGIN_PASSWORD':'D1_SHARED_PASSWORD')},200,{'Set-Cookie':`${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=1209600`});
+  } catch(e) { console.error('B2B login failure:',e&&e.stack||e); return json({error:'LOGIN_SETUP_FAILED: '+String(e&&e.message||e)},500); }
  }
  const user=await sessionUser(request,env);if(!user)return json({error:'Session expired. Please login again.'},401);
  if(url.pathname==='/api/logout'&&request.method==='POST')return json({ok:true},200,{'Set-Cookie':`${COOKIE}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`});
