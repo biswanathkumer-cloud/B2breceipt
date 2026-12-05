@@ -1,108 +1,89 @@
-# B2BStudio AI — Cloudflare D1 Shared Edition
+# B2B RECEIPT PRINT — Cloudflare D1 Shared Edition
 
-এই build-এ browser-local vault-এর বদলে Cloudflare Worker API + আপনার Cloudflare D1 database-এ shared account data রাখা হয়। একই deployed URL এবং একই password দিয়ে একাধিক computer/mobile থেকে login করলে Company Settings, logo, Electricity, Money Transfer, CSC customer, payment history ও statement একই database থেকে লোড হবে। নতুন save সঙ্গে সঙ্গে server-এ যায়; অন্য device সর্বোচ্চ প্রায় ৫ সেকেন্ডের মধ্যে refresh/poll-এ update পায়। প্রতিটি পুরনো computer-এর local record আলাদাভাবে একবার merge করার migration flag রাখা হয়।
+This package is configured for the existing Cloudflare D1 database:
+- Database name: `B2BReceipt`
+- Database ID: `3507b25a-7a12-41b6-90b4-184acb76ed8c`
+- Worker name: `b2b-receipt-print`
+- D1 binding: `DB`
 
-## গুরুত্বপূর্ণ: deploy করার আগে পুরনো data backup নিন
+## Important before deployment
 
-পুরনো website-এ যে computer-এ আসল customer data আছে, সেখানে login করে **Backup / Restore → Export Backup** চাপুন। JSON backup নিরাপদে রাখুন। Browser data clear করবেন না। একই domain-এ যে যে computer-এ পুরনো local vault আছে, প্রতিটি computer-এ প্রথম shared login-এর সময় একই password দিলে সেই device-এর পুরনো আলাদা Record-গুলো ID অনুযায়ী Shared D1-এ merge হবে। নতুন domain-এ গেলে Backup / Restore থেকে JSON import করুন।
+1. Export a JSON backup from every old browser/device that contains customer or receipt records.
+2. Do not delete the old Worker, old website, D1 database, or any D1 tables.
+3. This package uses the existing `app_auth` and `app_state` tables. If both already exist in D1, do not run the migration again. If either is missing, inspect the D1 schema first and only then apply `migrations/0001_initial.sql`.
+4. `SESSION_SECRET` must be added as a Worker Secret in Cloudflare before using the login API. Do not put it in this repository or in `index.html`.
 
-## Step-by-step Cloudflare setup (আপনার D1 আগে থেকেই আছে)
+## Browser-only deployment using GitHub and Cloudflare
 
-### 1. ZIP extract করুন
+No software needs to be installed on the user's computer. Cloudflare's hosted build environment installs and runs Wrangler.
 
-ZIP-টি computer-এ extract করুন। ভিতরে `public`, `worker.js`, `wrangler.toml`, `migrations` এবং `package.json` থাকবে। Command Prompt / PowerShell এই folder-এ খুলুন।
+### A. Upload this folder to GitHub
 
-### 2. Cloudflare login
+Create a **Private** repository named `B2B-RECEIPT-PRINT`. Upload the *contents* of this `b2b` folder to the repository root, so `wrangler.toml` is at the root (not inside another `b2b` folder). Commit the files to the `main` branch.
 
-```bash
-npm install
-npx wrangler login
-```
+### B. Connect GitHub to Cloudflare Workers Builds
 
-Browser খুললে আপনার Cloudflare account authorize করুন।
+In Cloudflare Dashboard, open **Workers & Pages → Create application → Workers Builds / Connect to Git** (the exact label can vary). Authorize GitHub and select `B2B-RECEIPT-PRINT`.
 
-### 3. আপনার existing D1 database-এর নাম ও ID দেখুন
+Use:
+- Production branch: `main`
+- Root directory: `/` or blank (repository root)
+- Build command: leave blank if the dashboard supports direct Wrangler deploy; otherwise use `npx wrangler deploy`
+- Deploy command: `npx wrangler deploy` (if a separate deploy-command field is shown)
 
-```bash
-npx wrangler d1 list
-```
+The Cloudflare hosted build environment runs the deploy; do not install Node.js, npm, or Wrangler on the local computer.
 
-আপনার দেওয়া D1 Database ID `3507b25a-7a12-41b6-90b4-184acb76ed8c` ইতিমধ্যে `wrangler.toml`-এ বসানো আছে। `npx wrangler d1 list` চালিয়ে ওই ID-র সঙ্গে মেলা **সঠিক Database Name** দেখে `database_name = "YOUR_EXISTING_D1_DATABASE_NAME"`-এর জায়গায় সেটি বসান:
+### C. Verify D1 binding
+
+The `wrangler.toml` in this package already contains the exact D1 binding:
 
 ```toml
 [[d1_databases]]
 binding = "DB"
-database_name = "আপনার-আসল-D1-নাম"
+database_name = "B2BReceipt"
 database_id = "3507b25a-7a12-41b6-90b4-184acb76ed8c"
 migrations_dir = "migrations"
 ```
 
-`YOUR_EXISTING_D1_DATABASE_NAME` রেখে deploy করবেন না। Database Name-টি আপনার দেওয়া ID-র সঙ্গে মেলা আসল D1 নাম হতে হবে। ID ইতিমধ্যে বসানো আছে।
+After deployment, open the Worker **Settings → Bindings**. Verify a D1 binding named `DB` points to database `B2BReceipt` with the ID above. If it is already present, do not add a duplicate binding.
 
-### 4. D1 table তৈরি করুন
+### D. Add SESSION_SECRET
 
-```bash
-npx wrangler d1 migrations apply YOUR_EXISTING_D1_DATABASE_NAME --remote
-```
+Open Worker **Settings → Variables and Secrets → Add**. Choose **Secret** (not Plaintext).
 
-Confirmation চাইলে `yes` দিন। এটি `app_auth` এবং `app_state` table তৈরি করবে। আপনার D1-এর অন্য table মুছে দেবে না।
+Name:
 
-### 5. Session security secret সেট করুন
+`SESSION_SECRET`
 
-নতুন terminal-এ random secret তৈরি করুন:
+Value: generate a unique, long random secret with a password manager. Use at least 32 random bytes / 64 hexadecimal characters. Save and redeploy if Cloudflare requests it. Never commit this value to GitHub, paste it into chat, or place it in frontend code.
 
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
+The Worker returns a clear setup error from `/api/*` if this Secret or the `DB` binding is missing.
 
-যে ৬৪-character value দেখাবে সেটি কপি করে চালান:
+### E. Confirm the D1 tables
 
-```bash
-npx wrangler secret put SESSION_SECRET
-```
+In **Storage & Databases → D1 → B2BReceipt → Tables**, verify `app_auth` and `app_state` exist. If both exist, do not run SQL again. If they do not exist, use the D1 Console to apply the SQL in `migrations/0001_initial.sql` once. Do not drop or overwrite existing tables.
 
-Prompt এ secret paste করে Enter দিন। Secret কাউকে দেবেন না এবং HTML/JavaScript-এ লিখবেন না।
+### F. First login and devices
 
-### 6. Website deploy করুন
+Open the deployed `workers.dev` URL. On first use, create the shared password. Then use the same URL and same password on each computer/mobile. The app stores shared records in D1 and polls for changes approximately every five seconds.
 
-```bash
-npx wrangler deploy
-```
+Use a strong, unique password. The current app accepts a minimum of four characters for compatibility, but a longer password is strongly recommended. The server stores a PBKDF2 password hash and issues a signed, HttpOnly, Secure session cookie.
 
-Deploy সফল হলে Cloudflare যে `https://...workers.dev` URL দেখাবে সেটি খুলুন। নিজের custom domain থাকলে সেটিও Worker route / custom domain হিসেবে যোগ করতে পারবেন।
+### G. Legacy data migration
 
-## প্রথম Login ও সব device connect
+Export a JSON backup from each old device before changing anything. The app attempts to merge that browser's legacy local vault on first login when the correct legacy password is supplied. If a device's old vault uses a different password or the merge does not occur, stop and preserve the JSON backup; do not repeatedly import/restore blindly because restore may replace shared application state.
 
-1. নতুন deployed URL খুলুন। প্রথমবার একটি password তৈরি করুন (কমপক্ষে ৪ অক্ষর; শক্তিশালী password ব্যবহার করুন)।
-2. একই password দিয়ে দ্বিতীয়, তৃতীয় ও চতুর্থ computer/mobile-এ একই URL খুলে login করুন। প্রথম setup-এর পরে অন্য device-এ Confirm Password লাগবে না।
-3. যে পুরনো computer-এ আলাদা local record আছে, প্রতিটি computer-এ প্রথম login-এ সেই পুরনো vault password ব্যবহার করুন। ঐ device-এর নতুন/অন্য Customer ও Receipt record shared D1-এ merge হবে; একই ID থাকলে cloud record duplicate হবে না।
-4. অন্য domain-এ গেলে বা auto-import না হলে পুরনো website থেকে Export Backup নিয়ে নতুন website-এর **Backup / Restore → Import Backup** ব্যবহার করুন।
-5. Settings-এ Company Name, Address, Mobile, Main Logo, Electricity Logo ও Money Transfer / CSC DigiPay Logo দিন। Save করলে সেগুলো D1-এ থাকবে এবং সব device-এ দেখা যাবে।
+## What this package contains / does not certify
 
-## কী কী যুক্ত হয়েছে
+Included in this package: Worker API, D1 shared state, password hashing, signed session cookies, revision conflict detection, periodic refresh, IFSC lookup, report CSV export, JSON backup, and current receipt/report UI.
 
-- Cloudflare Worker API, D1 shared account, password hash (PBKDF2), signed HttpOnly session cookie.
-- Shared data snapshot with revision checks; conflict হলে আলাদা customer/receipt record merge করার চেষ্টা করে, যাতে অন্য device-এর নতুন record হারিয়ে না যায়.
-- Focus/visibility sync এবং ৫ সেকেন্ডের background refresh.
-- Reports / Excel: Electricity, Money Transfer, CSC service এবং payment rows; date/search filter; daily, monthly, yearly ও lifetime collection; Excel-compatible CSV export.
-- Electricity receipt: `Inst. No.` label, `AKL` format fallback, SBI / PREPAID / E-Payment receipt rows.
-- Main logo, Electricity logo, Money Transfer / CSC DigiPay logo D1-তে save.
-- Money Transfer IFSC দিলে Bank ও Branch lookup (internet required).
-- Backup JSON export/import.
+Not certified as complete by this package: real Cloudflare deployment, multi-device end-to-end sync, physical printer alignment, and every requested UI refinement. The existing source still has known gaps compared with the full request (for example, CSC report action parity and the separate Customer/Beneficiary fields). Those require additional application changes and device testing. Do not treat this README or a successful syntax check as proof those tasks are finished.
 
-## Data safety notes
-
-- D1 database-এ সব device একই shared account ব্যবহার করে। একই সময়ে একই customer record দুই device-এ edit করলে conflict notification আসতে পারে; refresh করে আবার edit করুন।
-- নিয়মিত Backup / Restore থেকে JSON export করে আলাদা নিরাপদ জায়গায় রাখুন। D1 backup/PITR আপনার Cloudflare plan ও database settings অনুযায়ী আলাদাভাবে enable করুন।
-- Website-এর password reset বা D1 database restore করার আগে backup রাখুন। Session cookie browser logout করলে clear হয়; database data মুছে যায় না।
-- IFSC lookup-এর জন্য browser internet এবং Worker outbound fetch দরকার। IFSC directory service unavailable হলে Bank/Branch হাতে লিখুন।
-- Print layout browser ও printer driver-নির্ভর। 2-inch / 4×6 / A4 সঠিক paper size নির্বাচন করুন, browser headers/footers বন্ধ রাখুন এবং physical printer-এ test print করুন।
-
-## Verification performed in this package
+## Local static checks performed
 
 - Worker JavaScript syntax check: passed.
-- Frontend JavaScript syntax check: passed.
-- D1 SQL schema executed against a local SQLite test database: passed.
-- ZIP integrity check: passed.
+- Frontend inline JavaScript syntax check: passed.
+- D1 migration SQL is present.
+- ZIP integrity check: performed after packaging.
 
-**Not claimed as tested:** actual Cloudflare account deployment, live D1 credentials, multiple physical devices, external IFSC provider uptime, and physical printer alignment. এগুলো আপনার Cloudflare account ও printer-এ deployment-এর পরে যাচাই করতে হবে।
+Live Cloudflare, login across devices, report integrity, IFSC provider availability, and physical printer output must be tested in the user's Cloudflare account and on actual devices/printers.

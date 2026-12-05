@@ -1,7 +1,14 @@
 {
-  "name": "b2bstudio-csc-shared",
+  "name": "b2b-receipt-print",
   "private": true,
   "version": "2.0.0",
-  "scripts": {"dev":"wrangler dev","deploy":"wrangler deploy","db:migrate:remote":"wrangler d1 migrations apply YOUR_EXISTING_D1_DATABASE_NAME --remote","db:migrate:local":"wrangler d1 migrations apply YOUR_EXISTING_D1_DATABASE_NAME --local"},
-  "devDependencies": {"wrangler":"^4.169.0"}
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:remote": "wrangler d1 migrations apply B2BReceipt --remote",
+    "db:migrate:local": "wrangler d1 migrations apply B2BReceipt --local"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.0"
+  }
 }

@@ -11,6 +11,8 @@ async function sessionUser(request,env){const cookie=request.headers.get('Cookie
 async function route(request,env){
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':new URL(request.url).origin,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'GET,POST,PUT,OPTIONS'}});
  const url=new URL(request.url); if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
+ if(!env.SESSION_SECRET)return json({error:'Server setup incomplete: SESSION_SECRET is not configured in Worker Settings > Variables and Secrets.'},503);
+ if(!env.DB)return json({error:'Server setup incomplete: D1 binding DB is missing.'},503);
  if(url.pathname==='/api/status'&&request.method==='GET'){const row=await env.DB.prepare('SELECT id FROM app_auth WHERE id=1').first();return json({configured:!!row})}
  if(url.pathname==='/api/login'&&request.method==='POST'){
   let body;try{body=await request.json()}catch{return json({error:'Invalid JSON'},400)}
