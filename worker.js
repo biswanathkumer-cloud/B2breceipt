@@ -11,9 +11,14 @@ async function sessionUser(request,env){const cookie=request.headers.get('Cookie
 async function route(request,env){
  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':new URL(request.url).origin,'Access-Control-Allow-Credentials':'true','Access-Control-Allow-Headers':'Content-Type','Access-Control-Allow-Methods':'GET,POST,PUT,OPTIONS'}});
  const url=new URL(request.url); if(!url.pathname.startsWith('/api/'))return env.ASSETS.fetch(request);
- if(!env.SESSION_SECRET)return json({error:'Server setup incomplete: SESSION_SECRET is not configured in Worker Settings > Variables and Secrets.'},503);
- if(!env.DB)return json({error:'Server setup incomplete: D1 binding DB is missing.'},503);
- if(url.pathname==='/api/status'&&request.method==='GET'){const row=await env.DB.prepare('SELECT id FROM app_auth WHERE id=1').first();return json({configured:!!row})}
+ // Public diagnostics: show the exact setup issue on the login screen.
+ if(url.pathname==='/api/status'&&request.method==='GET'){
+  if(!env.DB)return json({ok:false,error:'D1 binding DB is missing. Add the D1 binding named DB to this Worker.'},503);
+  try{const row=await env.DB.prepare('SELECT id FROM app_auth WHERE id=1').first();await env.DB.prepare('SELECT id FROM app_state WHERE id=1').first();return json({ok:true,configured:!!row,secretReady:!!env.SESSION_SECRET,databaseReady:true})}
+  catch(e){return json({ok:false,error:'D1 is connected, but app_auth/app_state table is missing or SQL failed. Check B2BReceipt migrations. Details: '+String(e.message||e)},503)}
+ }
+ if(!env.DB)return json({error:'D1 binding DB is missing. Add the D1 binding named DB.'},503);
+ if(!env.SESSION_SECRET)return json({error:'SESSION_SECRET is missing. Open Worker > Settings > Variables and Secrets, add a Secret named SESSION_SECRET, then Save and Deploy.'},503);
  if(url.pathname==='/api/login'&&request.method==='POST'){
   let body;try{body=await request.json()}catch{return json({error:'Invalid JSON'},400)}
   const password=String(body.password||'');if(password.length<4)return json({error:'Password must be at least 4 characters'},400);

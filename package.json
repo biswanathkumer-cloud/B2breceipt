@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:migrate:remote": "wrangler d1 migrations apply B2BReceipt --remote",
-    "db:migrate:local": "wrangler d1 migrations apply B2BReceipt --local"
+    "db:migrate:remote": "wrangler d1 migrations apply b2breceipt --remote",
+    "db:migrate:local": "wrangler d1 migrations apply b2breceipt --local"
   },
   "devDependencies": {
     "wrangler": "^4.169.0"
