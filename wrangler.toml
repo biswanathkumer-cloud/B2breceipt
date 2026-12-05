@@ -1,4 +1,4 @@
-name = "b2b-receipt-print"
+name = "b2breceipt"
 main = "worker.js"
 compatibility_date = "2026-12-04"
 
