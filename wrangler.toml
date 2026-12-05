@@ -8,7 +8,7 @@ binding = "ASSETS"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "YOUR_EXISTING_D1_DATABASE_NAME"
+database_name = "b2breceipt"
 database_id = "3507b25a-7a12-41b6-90b4-184acb76ed8c"
 migrations_dir = "migrations"
 
