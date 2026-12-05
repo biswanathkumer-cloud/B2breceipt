@@ -35,7 +35,7 @@ async function route(request,env){
    const candidate=await hashPassword(password,unb64u(auth.salt));if(candidate!==auth.password_hash)return json({error:'Incorrect shared password'},401);
   }
   let row=await env.DB.prepare('SELECT payload, revision FROM app_state WHERE id=1').first();
-  if(!row){const initial={families:[],electric:[],transfers:[],settings:{company:'B2B RECEIPT PRINT',agent:'',mobile:'',address:'',logo:'',electricName:'WBSEDCL',electricLogo:'',transferLogo:'',transferAgent:''}};const now=new Date().toISOString();await env.DB.prepare('INSERT INTO app_state(id,payload,revision,updated_at) VALUES(1,?,1,?)').bind(JSON.stringify(initial),now).run();row={payload:JSON.stringify(initial),revision:1};}
+  if(!row){const initial={families:[],electric:[],transfers:[],loans:[],settings:{company:'B2B RECEIPT PRINT',agent:'',mobile:'',address:'',logo:'',electricName:'WBSEDCL',electricLogo:'',transferLogo:'',transferAgent:''}};const now=new Date().toISOString();await env.DB.prepare('INSERT INTO app_state(id,payload,revision,updated_at) VALUES(1,?,1,?)').bind(JSON.stringify(initial),now).run();row={payload:JSON.stringify(initial),revision:1};}
   const token=await sign({uid:1,exp:Date.now()+1000*60*60*24*14},env.SESSION_SECRET);
   return json({ok:true,revision:row?.revision||0,state:row?.payload?JSON.parse(row.payload):null,loginMode:env.LOGIN_MPIN?'LOGIN_MPIN':(env.LOGIN_PASSWORD?'LOGIN_PASSWORD':'D1_SHARED_PASSWORD')},200,{'Set-Cookie':`${COOKIE}=${token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=1209600`});
   } catch(e) { console.error('B2B login failure:',e&&e.stack||e); return json({error:'LOGIN_SETUP_FAILED: '+String(e&&e.message||e)},500); }
