@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>B2BStudio AI · CSC Center Manager</title>
+<title>B2B RECEIPT PRINT · CSC Center Manager</title>
 <style>
 :root{--blue:#1459db;--deep:#103b9a;--cyan:#22b8d7;--bg:#f2f6ff;--ink:#18243c;--muted:#62718b;--line:#dce6f7;--green:#12a76b;--red:#dc3b54;--gold:#f3a72f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif;color:var(--ink)}
@@ -136,7 +136,7 @@ dialog.wide-dialog{width:min(760px,96vw);max-width:760px}
 @media(max-width:760px){#familyEditor .customer-top{grid-template-columns:1fr 90px;gap:10px}#familyEditor .customer-fields{grid-template-columns:85px 1fr}}
 
 </style></head><body>
-<header><div class="brand">🖨️ B2BStudio AI <small>CSC Center Manager · Cloud Shared Edition</small></div><div id="topStatus">Cloud database · Login required</div></header>
+<header><div class="brand">🖨️ B2B RECEIPT PRINT <small>CSC Center Manager · Cloud Shared Edition</small></div><div id="topStatus">Cloud database · Login required</div></header>
 <div class="shell"><nav>
 <button class="active" data-view="dashboard">📊 Dashboard</button>
 <button data-view="electricity">⚡ Electricity</button>
@@ -166,7 +166,7 @@ dialog.wide-dialog{width:min(760px,96vw);max-width:760px}
 
 <!-- First-use local password gate -->
 <div id="gate" style="position:fixed;inset:0;background:linear-gradient(135deg,#102d70,#1679e8);display:flex;align-items:center;justify-content:center;z-index:50;color:white">
-<div style="background:white;color:#1b2a43;width:min(440px,92vw);padding:28px;border-radius:20px;box-shadow:0 30px 80px #0005"><h2 id="gateTitle">B2BStudio AI · Shared Login</h2><p class="small" id="gateHint">First login creates the shared account. Use the same password on every computer and mobile.</p><div class="field"><label>Shared Password</label><input id="gatePass" type="password" autocomplete="current-password" minlength="4"></div><div class="field" id="confirmField"><label>Confirm password (first setup only)</label><input id="gateConfirm" type="password" autocomplete="new-password"></div><button class="btn" id="gateSubmit" style="width:100%">Set password / Login</button><p class="small" id="gateNote">Shared records are stored in your Cloudflare D1 database. Use HTTPS and keep your password private.</p></div></div>
+<div style="background:white;color:#1b2a43;width:min(440px,92vw);padding:28px;border-radius:20px;box-shadow:0 30px 80px #0005"><h2 id="gateTitle">B2B RECEIPT PRINT · Shared Login</h2><p class="small" id="gateHint">First login creates the shared account. Use the same password on every computer and mobile.</p><div class="field"><label>Shared Password</label><input id="gatePass" type="password" autocomplete="current-password" minlength="4"></div><div class="field" id="confirmField"><label>Confirm password (first setup only)</label><input id="gateConfirm" type="password" autocomplete="new-password"></div><button class="btn" id="gateSubmit" style="width:100%">Set password / Login</button><p class="small" id="gateNote">Shared records are stored in your Cloudflare D1 database. Use HTTPS and keep your password private.</p></div></div>
 
 <script>
 const $=id=>document.getElementById(id), money=v=>'₹'+(Number(v||0)).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}), nowLocal=()=>{let d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
@@ -192,10 +192,10 @@ async function gateSetupOrLogin(){let pass=$('gatePass').value;if(pass.length<4)
   cloudReady=true;unlockUI();toast(d.state?'Shared Database Login Successful':'Shared Account Ready · একই Password অন্য ডিভাইসে ব্যবহার করুন');
  }catch(e){cloudReady=false;toast(e.message||'Login failed')}}
 async function refreshCloud(){if(!cloudReady||cloudSaving||Date.now()-lastCloudSync<2500)return;try{const d=await api('/api/state');if(d.revision!==cloudRevision){DB=d.state||DB;cloudRevision=d.revision;refreshAll();toast('অন্য ডিভাইসের নতুন Record Sync হয়েছে')}lastCloudSync=Date.now()}catch(e){if(e.status===401){cloudReady=false;toast('Session expired. Login again')}}}
-async function initCloudGate(){try{const s=await api('/api/status');$('gateTitle').textContent=s.configured?'B2BStudio AI · Shared Login':'Create Shared Login Password';$('gateHint').textContent=s.configured?'একই Password দিয়ে সব Computer / Mobile থেকে Login করুন।':'প্রথমবার ৪+ অক্ষরের Password তৈরি করুন। এরপর সব Device-এ এই Password ব্যবহার করবেন।';$('confirmField').style.display=s.configured?'none':'block';$('gateSubmit').textContent=s.configured?'Login to Shared Database':'Create Shared Account';}catch(e){$('gateHint').textContent='Cloud API connection failed. Check Cloudflare Worker deployment and D1 binding.';toast('Cloud API unavailable: '+e.message)}}
+async function initCloudGate(){try{const s=await api('/api/status');$('gateTitle').textContent=s.configured?'B2B RECEIPT PRINT · Shared Login':'Create Shared Login Password';$('gateHint').textContent=s.configured?'একই Password দিয়ে সব Computer / Mobile থেকে Login করুন।':'প্রথমবার ৪+ অক্ষরের Password তৈরি করুন। এরপর সব Device-এ এই Password ব্যবহার করবেন।';$('confirmField').style.display=s.configured?'none':'block';$('gateSubmit').textContent=s.configured?'Login to Shared Database':'Create Shared Account';}catch(e){$('gateHint').textContent='Cloud API connection failed. Check Cloudflare Worker deployment and D1 binding.';toast('Cloud API unavailable: '+e.message)}}
 function unlockUI(){$('gate').style.display='none';$('topStatus').textContent='☁ Shared Cloud Database · Connected';refreshAll()}
 $('gateSubmit').onclick=gateSetupOrLogin;
-$('lockBtn').onclick=async()=>{if(!confirm('Logout from B2BStudio AI? Shared records will remain saved.'))return;try{await api('/api/logout',{method:'POST',body:'{}'})}catch{}cloudReady=false;$('gate').style.display='flex';$('gateTitle').textContent='B2BStudio AI · Shared Login';$('gatePass').value='';$('gateConfirm').value='';initCloudGate()};
+$('lockBtn').onclick=async()=>{if(!confirm('Logout from B2B RECEIPT PRINT? Shared records will remain saved.'))return;try{await api('/api/logout',{method:'POST',body:'{}'})}catch{}cloudReady=false;$('gate').style.display='flex';$('gateTitle').textContent='B2B RECEIPT PRINT · Shared Login';$('gatePass').value='';$('gateConfirm').value='';initCloudGate()};
 document.querySelectorAll('nav button[data-view]').forEach(b=>b.onclick=()=>go(b.dataset.view));
 function read(id){return $(id).value.trim()}
 function idShort(prefix){return prefix+'-'+Math.random().toString(36).slice(2,7).toUpperCase()}
