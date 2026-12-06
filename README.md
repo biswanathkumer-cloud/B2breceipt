@@ -57,7 +57,7 @@ Name:
 
 Value: generate a unique, long random secret with a password manager. Use at least 32 random bytes / 64 hexadecimal characters. Save and redeploy if Cloudflare requests it. Never commit this value to GitHub, paste it into chat, or place it in frontend code.
 
-The Worker returns a clear setup error from `/api/*` if this Secret or the `DB` binding is missing. Existing accounts must use their existing shared password/MPIN; the app cannot reveal or recover it. If `LOGIN_MPIN` or `LOGIN_PASSWORD` is configured in Worker variables, that is the active login credential.
+The Worker returns a clear setup error from `/api/*` if this Secret or the `DB` binding is missing.
 
 ### E. Confirm the D1 tables
 
