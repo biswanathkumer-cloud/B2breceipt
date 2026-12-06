@@ -142,39 +142,7 @@ dialog.wide-dialog{width:min(760px,96vw);max-width:760px}
 #transfer.view .history-tools, #loan.view .history-tools{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
 #transfer.view .history-tools input, #loan.view .history-tools input{flex:1 1 100%;min-width:0}
 @media(max-width:760px){#transfer.view > .grid2, #loan.view > .grid2{grid-template-columns:minmax(0,1fr)!important}}
-</style>
-<style id="b2b-history-right-layout-final">
-/* Keep Transfer / Loan history in the empty right-hand column, matching Electricity. */
-@media (min-width: 901px) {
-  #transfer.view.active > .grid2,
-  #loan.view.active > .grid2 {
-    display: grid !important;
-    grid-template-columns: minmax(0, 1.08fr) minmax(360px, .92fr) !important;
-    width: 100% !important;
-    align-items: start !important;
-    gap: 14px !important;
-  }
-  #transfer.view.active > .grid2 > .panel,
-  #loan.view.active > .grid2 > .panel {
-    width: 100% !important; min-width: 0 !important;
-    margin: 0 !important; align-self: start !important;
-  }
-  #transfer.view.active > .grid2 > .panel:nth-child(2),
-  #loan.view.active > .grid2 > .panel:nth-child(2) {
-    grid-column: 2 !important; grid-row: 1 !important;
-    position: relative !important; top: 0 !important;
-  }
-  #transfer.view.active > .grid2 > .panel:first-child,
-  #loan.view.active > .grid2 > .panel:first-child { grid-column: 1 !important; grid-row: 1 !important; }
-}
-@media (max-width: 900px) {
-  #transfer.view.active > .grid2, #loan.view.active > .grid2 {
-    display: grid !important; grid-template-columns: minmax(0,1fr) !important;
-  }
-}
-#gate #confirmField { display: none !important; }
-</style>
-</head><body>
+</style></head><body>
 <header><div class="brand"><img id="brandLogo" alt="Company Logo" style="display:none;width:46px;height:46px;object-fit:contain;background:#fff;border-radius:8px;padding:3px"><span class="brand-text">🖨️ B2B RECEIPT PRINT <small>CSC Center Manager · Cloud Shared Edition</small></span></div><div id="topStatus">Cloud database · Login required</div></header>
 <div class="shell"><nav>
 <button class="active" data-view="dashboard">📊 Dashboard</button>
@@ -245,11 +213,11 @@ async function gateSetupOrLogin(){
   }
   DB.loans=DB.loans||[];DB.electric=DB.electric||[];DB.transfers=DB.transfers||[];DB.families=DB.families||[];DB.settings=DB.settings||{};cloudReady=true;unlockUI();toast(d.state?'Shared Database Login Successful':'Shared Account Ready · একই Password অন্য ডিভাইসে ব্যবহার করুন');
  }catch(e){cloudReady=false;note.textContent='Login ব্যর্থ: '+(e.message||'অজানা সমস্যা')+' | Worker-এর /api/status পরীক্ষা করুন।';toast(e.message||'Login failed')}
- finally{btn.disabled=false;btn.textContent='Login to Shared Database'}
+ finally{btn.disabled=false;btn.textContent=$('confirmField').style.display==='none'?'Login to Shared Database':'Create Shared Account'}
 }
 window.b2bSubmitLogin=gateSetupOrLogin;
 async function refreshCloud(){if(!cloudReady||cloudSaving||Date.now()-lastCloudSync<2500)return;try{const d=await api('/api/state');if(d.revision!==cloudRevision){DB=d.state||DB;cloudRevision=d.revision;refreshAll();toast('অন্য ডিভাইসের নতুন Record Sync হয়েছে')}lastCloudSync=Date.now()}catch(e){if(e.status===401){cloudReady=false;toast('Session expired. Login again')}}}
-async function initCloudGate(){try{const s=await api('/api/status');$('gateTitle').textContent=s.mpinReady?'B2B RECEIPT PRINT · MPIN Login':(s.loginPasswordReady?'B2B RECEIPT PRINT · Shared Login':(s.configured?'B2B RECEIPT PRINT · Shared Login':'Create Shared Login Password'));$('gatePassLabel').textContent=s.mpinReady?'Shared MPIN (4–6 digits)':(s.loginPasswordReady?'Shared Password':'Shared Password / MPIN');$('gatePass').placeholder=s.mpinReady?'৪ থেকে ৬ সংখ্যার MPIN লিখুন':'Shared Password বা MPIN লিখুন';if(!s.secretReady){$('gateHint').textContent='Setup incomplete: Worker Settings > Variables and Secrets-এ SESSION_SECRET নামে Secret যোগ করে Save and Deploy করুন।';$('gateNote').textContent='D1 database connected. Login চালু করতে SESSION_SECRET সেট করা আবশ্যক।'}else{$('gateHint').textContent=s.configured?'একই Password দিয়ে সব Computer / Mobile থেকে Login করুন।':'প্রথমবার শক্তিশালী Shared Password তৈরি করুন। এরপর সব Device-এ এই Password ব্যবহার করবেন।'}$('confirmField').style.display='none';$('gateConfirm').value='';$('gateSubmit').textContent=(s.configured||s.mpinReady||s.loginPasswordReady)?'Login to Shared Database':'Login / Create Shared Account';}catch(e){$('gateHint').textContent=e.message||'Cloud API connection failed. Worker deployment, D1 binding এবং D1 tables পরীক্ষা করুন।';toast('Cloud API unavailable: '+e.message)}}
+async function initCloudGate(){try{const s=await api('/api/status');$('gateTitle').textContent=s.mpinReady?'B2B RECEIPT PRINT · MPIN Login':(s.loginPasswordReady?'B2B RECEIPT PRINT · Shared Login':(s.configured?'B2B RECEIPT PRINT · Shared Login':'Create Shared Login Password'));$('gatePassLabel').textContent=s.mpinReady?'Shared MPIN (4–6 digits)':(s.loginPasswordReady?'Shared Password':'Shared Password / MPIN');$('gatePass').placeholder=s.mpinReady?'৪ থেকে ৬ সংখ্যার MPIN লিখুন':'Shared Password বা MPIN লিখুন';if(!s.secretReady){$('gateHint').textContent='Setup incomplete: Worker Settings > Variables and Secrets-এ SESSION_SECRET নামে Secret যোগ করে Save and Deploy করুন।';$('gateNote').textContent='D1 database connected. Login চালু করতে SESSION_SECRET সেট করা আবশ্যক।'}else{$('gateHint').textContent=s.configured?'একই Password দিয়ে সব Computer / Mobile থেকে Login করুন।':'প্রথমবার শক্তিশালী Shared Password তৈরি করুন। এরপর সব Device-এ এই Password ব্যবহার করবেন।'}$('confirmField').style.display=(s.configured||s.mpinReady||s.loginPasswordReady)?'none':'block';$('gateSubmit').textContent=(s.configured||s.mpinReady||s.loginPasswordReady)?'Login to Shared Database':'Create Shared Account';}catch(e){$('gateHint').textContent=e.message||'Cloud API connection failed. Worker deployment, D1 binding এবং D1 tables পরীক্ষা করুন।';toast('Cloud API unavailable: '+e.message)}}
 function unlockUI(){$('gate').style.display='none';$('topStatus').textContent='☁ Shared Cloud Database · Connected';refreshAll()}
 // Login button also has an inline fallback handler for browsers/extensions that interfere with property handlers.
 $('gateSubmit').addEventListener('click', ev=>{ev.preventDefault();window.b2bSubmitLogin();});
