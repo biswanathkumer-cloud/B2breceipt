@@ -15,7 +15,7 @@ async function route(request,env){
  // Public diagnostics: show the exact setup issue on the login screen.
  if(url.pathname==='/api/status'&&request.method==='GET'){
   if(!env.DB)return json({ok:false,error:'D1 binding DB is missing. Add the D1 binding named DB to this Worker.'},503);
-  try{const row=await env.DB.prepare('SELECT id FROM app_auth WHERE id=1').first();await env.DB.prepare('SELECT id FROM app_state WHERE id=1').first();return json({ok:true,configured:!!env.LOGIN_MPIN||!!env.LOGIN_PASSWORD||!!row,mpinReady:!!env.LOGIN_MPIN,loginPasswordReady:!!env.LOGIN_PASSWORD,secretReady:!!env.SESSION_SECRET,databaseReady:true,databaseName:'b2breceipt',loginMode:env.LOGIN_MPIN?'LOGIN_MPIN':(env.LOGIN_PASSWORD?'LOGIN_PASSWORD':(row?'D1_SHARED_PASSWORD':'FIRST_SETUP_REQUIRED')),persistentStorage:'Cloudflare D1 app_state'})}
+  try{const row=await env.DB.prepare('SELECT id FROM app_auth WHERE id=1').first();await env.DB.prepare('SELECT id FROM app_state WHERE id=1').first();return json({ok:true,configured:!!env.LOGIN_MPIN||!!env.LOGIN_PASSWORD||!!row,mpinReady:!!env.LOGIN_MPIN,loginPasswordReady:!!env.LOGIN_PASSWORD,secretReady:!!env.SESSION_SECRET,databaseReady:true,databaseName:'B2BReceipt',loginMode:env.LOGIN_MPIN?'LOGIN_MPIN':(env.LOGIN_PASSWORD?'LOGIN_PASSWORD':(row?'D1_SHARED_PASSWORD':'FIRST_SETUP_REQUIRED')),persistentStorage:'Cloudflare D1 app_state'})}
   catch(e){return json({ok:false,error:'D1 is connected, but app_auth/app_state table is missing or SQL failed. Check B2BReceipt migrations. Details: '+String(e.message||e)},503)}
  }
  if(!env.DB)return json({error:'D1 binding DB is missing. Add the D1 binding named DB.'},503);

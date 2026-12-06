@@ -1,4 +1,4 @@
-name = "b2breceipt"
+name = "b2b-receipt-print"
 main = "worker.js"
 compatibility_date = "2026-12-04"
 
@@ -8,7 +8,7 @@ binding = "ASSETS"
 
 [[d1_databases]]
 binding = "DB"
-database_name = "b2breceipt"
+database_name = "B2BReceipt"
 database_id = "3507b25a-7a12-41b6-90b4-184acb76ed8c"
 migrations_dir = "migrations"
 

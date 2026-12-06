@@ -57,7 +57,7 @@ Name:
 
 Value: generate a unique, long random secret with a password manager. Use at least 32 random bytes / 64 hexadecimal characters. Save and redeploy if Cloudflare requests it. Never commit this value to GitHub, paste it into chat, or place it in frontend code.
 
-The Worker returns a clear setup error from `/api/*` if this Secret or the `DB` binding is missing.
+The Worker returns a clear setup error from `/api/*` if this Secret or the `DB` binding is missing. Existing accounts must use their existing shared password/MPIN; the app cannot reveal or recover it. If `LOGIN_MPIN` or `LOGIN_PASSWORD` is configured in Worker variables, that is the active login credential.
 
 ### E. Confirm the D1 tables
 
@@ -77,7 +77,7 @@ Export a JSON backup from each old device before changing anything. The app atte
 
 Included in this package: Worker API, D1 shared state, password hashing, signed session cookies, revision conflict detection, periodic refresh, IFSC lookup, report CSV export, JSON backup, and current receipt/report UI.
 
-Not certified as complete by this package: real Cloudflare deployment, multi-device end-to-end sync, physical printer alignment, and every requested UI refinement. The existing source still has known gaps compared with the full request (for example, CSC report action parity and the separate Customer/Beneficiary fields). Those require additional application changes and device testing. Do not treat this README or a successful syntax check as proof those tasks are finished.
+Verification boundary: this package includes the requested Transfer / Loan side-by-side layout, missing Transfer Date & Time field, awaited Cloudflare saves for Transfer / Loan / company settings, and more reliable print-window loading before invoking the browser print dialog. Local syntax and static checks are performed before packaging. A live Cloudflare deploy, account login, multi-device sync, and physical 2-inch / 4×6 printer output cannot be certified from this offline build; verify those in the actual Cloudflare account and printer/browser. CSC report action parity and other unrelated CSC workflows are outside this change.
 
 ## Local static checks performed
 
