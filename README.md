@@ -73,17 +73,30 @@ Use a strong, unique password. The current app accepts a minimum of four charact
 
 Export a JSON backup from each old device before changing anything. The app attempts to merge that browser's legacy local vault on first login when the correct legacy password is supplied. If a device's old vault uses a different password or the merge does not occur, stop and preserve the JSON backup; do not repeatedly import/restore blindly because restore may replace shared application state.
 
-## What this package contains / does not certify
+## What this package contains / verification boundary
 
-Included in this package: Worker API, D1 shared state, password hashing, signed session cookies, revision conflict detection, periodic refresh, IFSC lookup, report CSV export, JSON backup, and current receipt/report UI.
+Included: Worker API, D1 shared state, password hashing, signed session cookies, revision conflict detection, periodic refresh, IFSC lookup, Excel-compatible CSV report export, JSON backup/restore, receipt printing UI, customer search/profile editing, CSC service billing, payment history, and lifetime reports.
 
-Verification boundary: this package includes the requested Transfer / Loan side-by-side layout, missing Transfer Date & Time field, awaited Cloudflare saves for Transfer / Loan / company settings, and more reliable print-window loading before invoking the browser print dialog. Local syntax and static checks are performed before packaging. A live Cloudflare deploy, account login, multi-device sync, and physical 2-inch / 4×6 printer output cannot be certified from this offline build; verify those in the actual Cloudflare account and printer/browser. CSC report action parity and other unrelated CSC workflows are outside this change.
+This revision specifically corrects:
+- Transfer Entry and Transfer History as two separate side-by-side desktop panels.
+- Loan Payment Details and Loan Payment History as two separate side-by-side desktop panels.
+- A JavaScript report-rendering defect: the filter function previously returned a Promise while the report renderer/export expected an array. This could stop initial refresh and make multiple screens appear non-functional.
+- CSC customer mobile search digit normalization.
+- CSC customer save and Save & Print now wait for the Cloudflare save to complete before reporting success or clearing the form.
+- CSC service-linked payment entries are included in the lifetime report.
+- Dashboard totals tolerate older customer records with missing optional nested arrays.
+
+The report export is an Excel-compatible CSV file (opens in Excel); it is not a native .xlsx workbook.
+
+Verification boundary: local JavaScript syntax checks, HTML layout structure checks, duplicate-ID checks, and ZIP integrity checks are performed before packaging. This offline environment cannot log into the user's Cloudflare account, deploy the Worker, verify live D1 credentials/data, test multiple devices, or physically print on the user's 2-inch / 4×6 printer. Those require the deployed account and actual printer/browser. Do not describe those live tests as completed until they are run there.
 
 ## Local static checks performed
 
 - Worker JavaScript syntax check: passed.
 - Frontend inline JavaScript syntax check: passed.
+- Transfer and Loan outer grids each contain two direct sibling panels in the correct order: passed.
+- HTML IDs are unique: passed.
+- Report filter is synchronous and compatible with renderer/export: checked.
+- CSC mobile search uses non-digit normalization: checked.
 - D1 migration SQL is present.
 - ZIP integrity check: performed after packaging.
-
-Live Cloudflare, login across devices, report integrity, IFSC provider availability, and physical printer output must be tested in the user's Cloudflare account and on actual devices/printers.
